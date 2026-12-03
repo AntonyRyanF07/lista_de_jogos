@@ -91,6 +91,56 @@ function App() {
     }
   }
 
+  async function excluir(id) {
+    setErro('');
+
+    try {
+      const resposta = await fetch(API_URL + '/' + id, {
+        method: 'DELETE',
+      });
+
+      if (!resposta.ok) {
+        throw new Error('Falha ao excluir jogo.');
+      }
+
+      setJogos((listaAtual) => listaAtual.filter((item) => item.id !== id));
+    } catch {
+      setErro(
+        'Não foi possível excluir o jogo. Verifique se o json-server está ligado.'
+      );
+    }
+  }
+
+  async function marcar(jogo) {
+    setErro('');
+
+    const alterado = { ...jogo, zerado: !jogo.zerado };
+
+    try {
+      const resposta = await fetch(API_URL + '/' + jogo.id, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(alterado),
+      });
+
+      if (!resposta.ok) {
+        throw new Error('Falha ao alterar jogo.');
+      }
+
+      const salvo = await resposta.json();
+
+      setJogos((listaAtual) =>
+        listaAtual.map((item) => (item.id === salvo.id ? salvo : item))
+      );
+    } catch {
+      setErro(
+        'Não foi possível alterar o jogo. Verifique se o json-server está ligado.'
+      );
+    }
+  }
+
   return (
     <>
       <header className="cabecalho">
@@ -233,6 +283,13 @@ function App() {
                   Horas jogadas: {jogo.horas}
                   <br />
                   {jogo.zerado ? 'Já zerei' : 'Ainda não zerei'}
+                  <br />
+                  <button type="button" onClick={() => marcar(jogo)}>
+                    {jogo.zerado ? 'Desmarcar' : 'Já zerei'}
+                  </button>
+                  <button type="button" onClick={() => excluir(jogo.id)}>
+                    Excluir
+                  </button>
                 </li>
               ))}
             </ul>
@@ -252,7 +309,6 @@ function App() {
               É possível informar o nome, o gênero, as horas jogadas e se o jogo
               já foi zerado.
             </p>
-
           </section>
         )}
       </main>
